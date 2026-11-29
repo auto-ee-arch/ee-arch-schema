@@ -1,0 +1,23 @@
+apiVersion: ee-arch/v1
+kind: DataType
+metadata:
+  id: shared.boolean
+  owner: shared
+spec:
+  base: boolean
+---
+apiVersion: ee-arch/v1
+kind: DataType
+metadata:
+  id: shared.uint8
+  owner: shared
+spec:
+  base: uint8
+---
+apiVersion: ee-arch/v1
+kind: DataType
+metadata:
+  id: shared.uint16
+  owner: shared
+spec:
+  base: uint16
