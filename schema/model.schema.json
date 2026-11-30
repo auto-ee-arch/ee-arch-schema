@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arction.example/schema/ee-arch/v1/model.schema.json",
+  "title": "Arction MVP model resource",
+  "description": "Structural schema for one document in an ee-arch/v1 YAML stream.",
+  "type": "object",
+  "required": ["apiVersion", "kind", "metadata", "spec"],
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": {"const": "ee-arch/v1"},
+    "kind": {
+      "enum": [
+        "DataType", "Requirement", "ECU", "Network", "Component",
+        "ServiceInterface", "Deployment", "CommunicationBinding", "Frame", "Signal"
+      ]
+    },
+    "metadata": {"$ref": "#/$defs/metadata"},
+    "spec": {"type": "object"}
+  },
+  "allOf": [
+    {
+      "if": {"required": ["kind"], "properties": {"kind": {"const": "DataType"}}},
+      "then": {"properties": {"spec": {"$ref": "#/$defs/dataType"}}}
+    },
+    {
+      "if": {"required": ["kind"], "properties": {"kind": {"const": "Requirement"}}},
+      "then": {"properties": {"spec": {"$ref": "#/$defs/requirement"}}}
+    },
+    {
+      "if": {"required": ["kind"], "properties": {"kind": {"const": "ECU"}}},
+      "then": {"properties": {"spec": {"$ref": "#/$defs/ecu"}}}
+    },
+    {
+      "if": {"required": ["kind"], "properties": {"kind": {"const": "Network"}}},
+      "then": {"properties": {"spec": {"$ref": "#/$defs/network"}}}
+    },
+    {
+      "if": {"required": ["kind"], "properties": {"kind": {"const": "Component"}}},
+      "then": {"properties": {"spec": {"$ref": "#/$defs/component"}}}
+    },
+    {
+      "if": {"required": ["kind"], "properties": {"kind": {"const": "ServiceInterface"}}},
+      "then": {"properties": {"spec": {"$ref": "#/$defs/serviceInterface"}}}
+    },
+    {
+      "if": {"required": ["kind"], "properties": {"kind": {"const": "Deployment"}}},
+      "then": {"properties": {"spec": {"$ref": "#/$defs/deployment"}}}
+    },
+    {
+      "if": {"required": ["kind"], "properties": {"kind": {"const": "CommunicationBinding"}}},
+      "then": {"properties": {"spec": {"$ref": "#/$defs/communicationBinding"}}}
+    },
+    {
+      "if": {"required": ["kind"], "properties": {"kind": {"const": "Frame"}}},
+      "then": {"properties": {"spec": {"$ref": "#/$defs/frame"}}}
+    },
+    {
+      "if": {"required": ["kind"], "properties": {"kind": {"const": "Signal"}}},
+      "then": {"properties": {"spec": {"$ref": "#/$defs/signal"}}}
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)+(?![\\s\\S])"
+    },
+    "idList": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/id"},
+      "uniqueItems": true
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?![\\s\\S])"
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["id", "owner"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "owner": {"type": "string", "pattern": "^[a-z][a-z0-9-]*(?![\\s\\S])"}
+      }
+    },
+    "dataType": {
+      "type": "object",
+      "required": ["base"],
+      "additionalProperties": false,
+      "properties": {
+        "base": {"enum": ["boolean", "uint8", "uint16"]}
+      }
+    },
+    "requirement": {
+      "type": "object",
+      "required": ["text"],
+      "additionalProperties": false,
+      "properties": {
+        "text": {"type": "string", "minLength": 1}
+      }
+    },
+    "ecu": {
+      "type": "object",
+      "required": ["cpuCapacityPercent", "memoryCapacityMiB", "connections"],
+      "additionalProperties": false,
+      "properties": {
+        "cpuCapacityPercent": {"type": "integer", "minimum": 1},
+        "memoryCapacityMiB": {"type": "integer", "minimum": 1},
+        "connections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["networkRef"],
+            "additionalProperties": false,
+            "properties": {
+              "networkRef": {"$ref": "#/$defs/id"},
+              "ipAddress": {"type": "string", "minLength": 1}
+            }
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "network": {
+      "type": "object",
+      "required": ["protocol"],
+      "additionalProperties": false,
+      "properties": {
+        "protocol": {"enum": ["ETHERNET", "CAN"]},
+        "vlanId": {"type": "integer"}
+      }
+    },
+    "component": {
+      "type": "object",
+      "required": ["provides", "requires"],
+      "additionalProperties": false,
+      "properties": {
+        "provides": {"$ref": "#/$defs/idList"},
+        "requires": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["serviceRef", "version"],
+            "additionalProperties": false,
+            "properties": {
+              "serviceRef": {"$ref": "#/$defs/id"},
+              "version": {"$ref": "#/$defs/version"}
+            }
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "serviceInterface": {
+      "type": "object",
+      "required": ["version", "events", "satisfies"],
+      "additionalProperties": false,
+      "properties": {
+        "version": {"$ref": "#/$defs/version"},
+        "events": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "typeRef"],
+            "additionalProperties": false,
+            "properties": {
+              "name": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*(?![\\s\\S])"},
+              "typeRef": {"$ref": "#/$defs/id"}
+            }
+          },
+          "uniqueItems": true
+        },
+        "satisfies": {"$ref": "#/$defs/idList"}
+      }
+    },
+    "deployment": {
+      "type": "object",
+      "required": ["componentRef", "ecuRef", "cpuBudgetPercent", "memoryBudgetMiB"],
+      "additionalProperties": false,
+      "properties": {
+        "componentRef": {"$ref": "#/$defs/id"},
+        "ecuRef": {"$ref": "#/$defs/id"},
+        "cpuBudgetPercent": {"type": "integer", "minimum": 0},
+        "memoryBudgetMiB": {"type": "integer", "minimum": 0}
+      }
+    },
+    "communicationBinding": {
+      "type": "object",
+      "required": ["serviceRef", "networkRef", "serviceId"],
+      "additionalProperties": false,
+      "properties": {
+        "serviceRef": {"$ref": "#/$defs/id"},
+        "networkRef": {"$ref": "#/$defs/id"},
+        "serviceId": {"type": "integer"}
+      }
+    },
+    "frame": {
+      "type": "object",
+      "required": ["networkRef", "canId", "dlc", "transmitterRef", "receiverRefs"],
+      "additionalProperties": false,
+      "properties": {
+        "networkRef": {"$ref": "#/$defs/id"},
+        "canId": {"type": "integer"},
+        "dlc": {"type": "integer", "minimum": 1, "maximum": 8},
+        "transmitterRef": {"$ref": "#/$defs/id"},
+        "receiverRefs": {
+          "allOf": [{"$ref": "#/$defs/idList"}],
+          "minItems": 1
+        }
+      }
+    },
+    "signal": {
+      "type": "object",
+      "required": ["frameRef", "typeRef", "startBit", "bitLength"],
+      "additionalProperties": false,
+      "properties": {
+        "frameRef": {"$ref": "#/$defs/id"},
+        "typeRef": {"$ref": "#/$defs/id"},
+        "startBit": {"type": "integer", "minimum": 0},
+        "bitLength": {"type": "integer", "minimum": 1}
+      }
+    }
+  }
+}

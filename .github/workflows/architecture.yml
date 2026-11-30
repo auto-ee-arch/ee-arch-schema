@@ -1,0 +1,40 @@
+name: Architecture validation
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  architecture:
+    name: Architecture gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ARCTION_TOOLCHAIN_VERSION: ${{ vars.ARCTION_TOOLCHAIN_VERSION || 'v0.2.0' }}
+      ARCTION_VEHICLE_VERSION: ${{ vars.ARCTION_VEHICLE_VERSION || 'v0.2.0' }}
+    steps:
+      - name: Check release versions
+        shell: bash
+        run: |
+          version_pattern='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+          if [[ ! "$ARCTION_TOOLCHAIN_VERSION" =~ $version_pattern ]]; then
+            echo 'Set ARCTION_TOOLCHAIN_VERSION to a release tag such as v0.2.0.' >&2
+            exit 2
+          fi
+          if [[ ! "$ARCTION_VEHICLE_VERSION" =~ $version_pattern ]]; then
+            echo 'Set ARCTION_VEHICLE_VERSION to a release tag such as v0.2.0.' >&2
+            exit 2
+          fi
+      - name: Check out the trusted toolchain
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: ${{ github.repository_owner }}/ee-arch-toolchain
+          ref: refs/tags/${{ env.ARCTION_TOOLCHAIN_VERSION }}
+          path: ee-arch-toolchain
+          persist-credentials: false
+      - uses: ./ee-arch-toolchain/.github/actions/architecture-gate
+        with:
+          vehicle-version: ${{ env.ARCTION_VEHICLE_VERSION }}
+          toolchain-version: ${{ env.ARCTION_TOOLCHAIN_VERSION }}
