@@ -31,6 +31,6 @@ Every ID has at least two dot-delimited segments. A segment begins with a lower-
 
 The resource schema defines the required keys, value shapes and supported properties. The toolchain checks expected reference types, ownership, provider compatibility, network scopes, signal layouts, deployments, resource budgets and requirement coverage against the linked model. Contract versions use three numeric components without pre-release or build suffixes. A provider satisfies a consumer's minimum version when the major versions match and the provider's version is greater than or equal to the requested version.
 
-`models/model.yaml` supplies `shared.boolean`, `shared.uint8` and `shared.uint16`. The sibling vehicle repository pins the schema and these shared types to one Git revision. It also contains the integration commands for validation, generation and candidate review.
+`models/model.yaml` supplies `shared.boolean`, `shared.uint8` and `shared.uint16`. The vehicle lock selects the schema and shared types together by an exact package tag, such as `v1.0.0`. The sibling vehicle repository contains the integration commands for validation, generation and candidate review.
 
 See the [model scope and identity decisions](docs/decisions/0001-mvp-model-scope.md), the [locked integration decision](docs/decisions/0002-locked-integration.md) and the [vehicle integration commands](../ee-arch-vehicel-model1/README.md).
